@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate, understand, and reduce your carbon footprint with EcoRoute's interactive assistant. Designed for city commuters.">
+  <title>EcoRoute - Carbon Footprint Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-container" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-main">
+        <div class="logo">
+          <span class="logo-icon" aria-hidden="true">🌱</span>
+          <h1>EcoRoute</h1>
+        </div>
+        <p class="tagline">Smart Commuter Carbon Assistant</p>
+      </div>
+      <button id="theme-toggle" class="btn-theme" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Step Assistant Card -->
+    <section class="card assistant-card" id="assistant-section" aria-live="polite">
+      <div class="progress-bar-container" id="progress-container" style="display: none;">
+        <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Survey Progress"></div>
+      </div>
+
+      <!-- Welcome Slide -->
+      <div class="slide active" id="slide-welcome">
+        <h2 class="slide-title" id="welcome-title">Discover Your Carbon Impact</h2>
+        <p class="slide-desc">
+          Meet Aarav, a city commuter from Bangalore. Like him, small commuting decisions, meal choices, and home cooling choices shape your carbon footprint. 
+          Let's calculate yours in 3 quick questions.
+        </p>
+        <div class="persona-highlight">
+          <div class="persona-avatar" aria-hidden="true">🧑‍💻</div>
+          <div class="persona-text">
+            <strong>Target Persona: Aarav Patel (28)</strong>
+            <span>Commutes 20 km to tech parks daily, loves mixed meals, and keeps the AC running on warm afternoons.</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-start">Start Calculation <span aria-hidden="true">→</span></button>
+      </div>
+
+      <!-- Step 1: Commute -->
+      <div class="slide" id="slide-commute" inert>
+        <h2 class="slide-title" id="commute-title">1. Your Commuting Habits</h2>
+        <p class="slide-desc">How do you travel to work/study and how far is it daily?</p>
+        
+        <form id="form-commute" novalidate>
+          <div class="form-group">
+            <label for="commute-type">Commute Mode</label>
+            <select id="commute-type" name="commuteType" required>
+              <option value="petrol-car">Petrol Car</option>
+              <option value="petrol-scooter" selected>Petrol Scooter / Bike</option>
+              <option value="ev">Electric Vehicle (EV)</option>
+              <option value="metro-bus">Public Metro / Bus</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="commute-distance">Daily Distance (round trip in km)</label>
+            <input type="number" id="commute-distance" name="commuteDistance" min="0" max="200" value="20" aria-describedby="commute-distance-hint" required>
+            <span class="field-hint" id="commute-distance-hint">Bangalore average commute is around 15–25 km.</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-prev">Back</button>
+            <button type="button" class="btn btn-primary btn-next">Next Step</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 2: Home Energy (AC) -->
+      <div class="slide" id="slide-energy" inert>
+        <h2 class="slide-title" id="energy-title">2. Air Conditioning & Home Cooling</h2>
+        <p class="slide-desc">How many hours a day do you use air conditioning?</p>
+        
+        <form id="form-energy" novalidate>
+          <div class="form-group">
+            <label for="ac-hours">Daily AC Usage (Hours)</label>
+            <input type="range" id="ac-hours" name="acHours" min="0" max="24" value="4" class="slider" aria-describedby="ac-hours-val">
+            <div class="slider-val"><span id="ac-hours-val">4</span> hours/day</div>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-prev">Back</button>
+            <button type="button" class="btn btn-primary btn-next">Next Step</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3: Diet -->
+      <div class="slide" id="slide-diet" inert>
+        <h2 class="slide-title" id="diet-title">3. Your Dietary Choices</h2>
+        <p class="slide-desc">Which best describes your typical daily diet?</p>
+        
+        <form id="form-diet" novalidate>
+          <div class="form-group">
+            <label for="diet-type">Diet Type</label>
+            <select id="diet-type" name="dietType" required>
+              <option value="heavy-meat">Heavy Meat Eater (Beef/Pork regularly)</option>
+              <option value="low-meat" selected>Low Meat / Flexitarian (Mostly poultry/fish, some veg)</option>
+              <option value="vegetarian">Vegetarian (Dairy, no meat/fish)</option>
+              <option value="vegan">Vegan (Plant-based only)</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-prev">Back</button>
+            <button type="button" class="btn btn-primary" id="btn-submit">Calculate Impact</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section hidden" id="results-section" aria-labelledby="results-heading">
+      <h2 id="results-heading" class="section-title">Your Carbon Analysis</h2>
+      
+      <div class="grid-layout">
+        <!-- Main Stats Card -->
+        <div class="card result-card highlight-card">
+          <h3>Annual Footprint</h3>
+          <div class="tonnage-display">
+            <span class="tonnage-value" id="total-emissions">0.00</span>
+            <span class="tonnage-unit">Metric Tons CO₂e / yr</span>
+          </div>
+          <p class="result-summary" id="result-status-text"></p>
+        </div>
+
+        <!-- Breakdown Chart Card -->
+        <div class="card chart-card">
+          <h3>Footprint Breakdown</h3>
+          <div class="chart-wrapper">
+            <svg viewBox="0 0 100 100" class="donut-chart" id="svg-donut" aria-label="Donut chart showing carbon footprint breakdown">
+              <circle cx="50" cy="50" r="40" class="donut-bg" />
+              <circle cx="50" cy="50" r="40" class="donut-segment segment-commute" />
+              <circle cx="50" cy="50" r="40" class="donut-segment segment-energy" />
+              <circle cx="50" cy="50" r="40" class="donut-segment segment-diet" />
+              <text x="50" y="53" class="donut-text" id="donut-center-text">CO₂</text>
+            </svg>
+            <div class="chart-legend">
+              <div class="legend-item"><span class="color-dot commute-dot"></span> Commute: <strong id="val-commute">0.0t</strong></div>
+              <div class="legend-item"><span class="color-dot energy-dot"></span> AC/Energy: <strong id="val-energy">0.0t</strong></div>
+              <div class="legend-item"><span class="color-dot diet-dot"></span> Diet: <strong id="val-diet">0.0t</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Bar Card -->
+        <div class="card benchmark-card">
+          <h3>How You Compare</h3>
+          <div class="benchmark-list">
+            <div class="benchmark-item">
+              <div class="benchmark-label">Your Footprint</div>
+              <div class="progress-track">
+                <div class="progress-fill user-fill" id="bar-user"></div>
+              </div>
+              <div class="benchmark-val" id="bar-user-val">0.0t</div>
+            </div>
+            <div class="benchmark-item">
+              <div class="benchmark-label">India Avg Target</div>
+              <div class="progress-track">
+                <div class="progress-fill india-fill" style="width: 38%"></div>
+              </div>
+              <div class="benchmark-val">1.9t</div>
+            </div>
+            <div class="benchmark-item">
+              <div class="benchmark-label">Global Average</div>
+              <div class="progress-track">
+                <div class="progress-fill global-fill" style="width: 94%"></div>
+              </div>
+              <div class="benchmark-val">4.7t</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actionable Mitigation Pledges -->
+      <div class="card pledges-card">
+        <h3>Pledge to Reduce Your Footprint</h3>
+        <p class="pledges-subtitle">Check the adjustments you are ready to make to see your potential new footprint in real-time!</p>
+        <div class="pledge-list" id="pledge-list">
+          <!-- Dynamic pledges generated in app.js -->
+        </div>
+        <div class="pledge-summary-box">
+          <div class="pledge-summary-math">
+            <span>Current: <strong id="summary-current">0.00</strong>t</span>
+            <span class="math-operator">−</span>
+            <span class="reduction-text">Potential Savings: <strong id="summary-savings">0.00</strong>t</span>
+            <span class="math-operator">=</span>
+            <span class="new-footprint-text">New Target: <strong id="summary-new">0.00</strong>t</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-actions">
+        <button class="btn btn-secondary" id="btn-recalculate">Recalculate</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-content">
+      <p>© 2026 EcoRoute. All calculations use localized Indian grid & transportation emission factors.</p>
+      <button class="btn btn-sm btn-outline" id="btn-show-tests" aria-haspopup="dialog">Run Suite Tests & Specs</button>
+    </div>
+  </footer>
+
+  <!-- Unit Test Overlay Modal -->
+  <dialog id="test-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🛠️ Test Runner & Code Verification</h2>
+        <button class="close-btn" id="btn-close-tests" aria-label="Close Test Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>This panel runs the core unit tests directly on the browser engine to check calculation accuracy, edge-case bounds, and recommendation logic.</p>
+        <button class="btn btn-primary" id="btn-run-tests-exec">Execute Unit Tests</button>
+        <div class="test-results" id="test-results-output">
+          <span class="test-placeholder">Click button above to trigger tests...</span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
