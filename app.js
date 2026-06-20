@@ -77,7 +77,12 @@ function calculateDietEmissions(dietType) {
 }
 
 /**
- * Aggregates all carbon modules.
+ * Aggregates all carbon modules and returns formatted sub-totals.
+ * @param {string} commuteMode - Selected transportation mode.
+ * @param {number} distance - Commuting round trip distance in km.
+ * @param {number} acHours - Daily cooling hours.
+ * @param {string} dietType - Dietary preference option.
+ * @returns {{commute: number, energy: number, diet: number, total: number}} Aggregated metrics object.
  */
 function calculateTotalEmissions(commuteMode, distance, acHours, dietType) {
   const commute = calculateCommuteEmissions(commuteMode, distance);
@@ -99,17 +104,27 @@ const progressBar = typeof document !== 'undefined' ? document.getElementById('p
 const progressContainer = typeof document !== 'undefined' ? document.getElementById('progress-container') : null;
 let currentSlideIndex = 0;
 
+/**
+ * Updates the survey progress bar layout based on the active slide.
+ */
 function updateSurveyProgress() {
   if (currentSlideIndex === 0) {
-    progressContainer.style.display = 'none';
+    if (progressContainer) progressContainer.style.display = 'none';
   } else {
-    progressContainer.style.display = 'block';
+    if (progressContainer) progressContainer.style.display = 'block';
     const percent = ((currentSlideIndex) / (slides.length - 1)) * 100;
-    progressBar.style.width = `${percent}%`;
-    progressBar.setAttribute('aria-valuenow', percent);
+    if (progressBar) {
+      progressBar.style.width = `${percent}%`;
+      progressBar.setAttribute('aria-valuenow', percent);
+    }
   }
 }
 
+/**
+ * Focuses and displays the slide at the specified index.
+ * Toggles the 'inert' attribute to keep the accessibility tree clean.
+ * @param {number} index - Index of slide to show.
+ */
 function showSlide(index) {
   slides.forEach((slide, idx) => {
     if (idx === index) {
@@ -172,20 +187,26 @@ function renderDonutChart(commute, energy, diet) {
 }
 
 /**
- * Dynamic mitigation strategy builder
+ * Calculates potential carbon savings from specific pledges based on user inputs.
+ * Pure mathematical function, completely decoupled from the DOM.
+ * @param {Object} inputs - User survey inputs.
+ * @param {string} inputs.commuteType - Travel mode selection.
+ * @param {number} inputs.commuteDistance - Travel distance in km.
+ * @param {number} inputs.acHours - Daily AC active duration in hours.
+ * @param {string} inputs.dietType - Dietary preference option.
+ * @param {number} commuteEmissions - Base annual commute emissions in metric tons.
+ * @param {number} acEmissions - Base annual AC emissions in metric tons.
+ * @param {number} dietEmissions - Base annual dietary emissions in metric tons.
+ * @returns {Array<{id: string, title: string, desc: string, savings: number}>} Potential savings array.
  */
-function buildMitigationPledges(inputs, commuteEmissions, acEmissions, dietEmissions) {
-  const pledgeList = document.getElementById('pledge-list');
-  pledgeList.innerHTML = ''; // Reset
-
+function calculatePledgeSavings(inputs, commuteEmissions, acEmissions, dietEmissions) {
   const pledges = [];
 
-  // 1. Check commuting improvements
+  // 1. Commute improvements
   if (inputs.commuteType === 'petrol-car' || inputs.commuteType === 'petrol-scooter') {
     const targetMode = inputs.commuteType === 'petrol-car' ? 'petrol-scooter' : 'metro-bus';
-    const originalEmissions = commuteEmissions;
     const targetEmissions = calculateCommuteEmissions(targetMode, inputs.commuteDistance);
-    const savings = Math.max(0, originalEmissions - targetEmissions);
+    const savings = Math.max(0, commuteEmissions - targetEmissions);
 
     if (savings > 0.05) {
       pledges.push({
@@ -197,7 +218,7 @@ function buildMitigationPledges(inputs, commuteEmissions, acEmissions, dietEmiss
     }
   }
 
-  // 2. Check AC usage improvements
+  // 2. AC usage improvements
   if (inputs.acHours > 2) {
     const reducedHours = Math.max(0, inputs.acHours - 2);
     const savings = acEmissions - calculateAcEmissions(reducedHours);
@@ -211,7 +232,7 @@ function buildMitigationPledges(inputs, commuteEmissions, acEmissions, dietEmiss
     }
   }
 
-  // 3. Check Diet improvements
+  // 3. Diet improvements
   if (inputs.dietType === 'heavy-meat' || inputs.dietType === 'low-meat') {
     const targetDiet = inputs.dietType === 'heavy-meat' ? 'low-meat' : 'vegetarian';
     const savings = dietEmissions - calculateDietEmissions(targetDiet);
@@ -224,6 +245,23 @@ function buildMitigationPledges(inputs, commuteEmissions, acEmissions, dietEmiss
       });
     }
   }
+
+  return pledges;
+}
+
+/**
+ * Dynamic mitigation strategy builder and DOM renderer.
+ * @param {Object} inputs - User survey inputs.
+ * @param {number} commuteEmissions - Commuting carbon footprint.
+ * @param {number} acEmissions - AC usage carbon footprint.
+ * @param {number} dietEmissions - Dietary carbon footprint.
+ */
+function buildMitigationPledges(inputs, commuteEmissions, acEmissions, dietEmissions) {
+  const pledgeList = document.getElementById('pledge-list');
+  if (!pledgeList) return;
+  pledgeList.innerHTML = ''; // Reset
+
+  const pledges = calculatePledgeSavings(inputs, commuteEmissions, acEmissions, dietEmissions);
 
   // Render Pledges
   pledges.forEach(pledge => {
@@ -270,6 +308,9 @@ function buildMitigationPledges(inputs, commuteEmissions, acEmissions, dietEmiss
   updatePledgeMath();
 }
 
+/**
+ * Calculates selected pledge savings and updates the summary math display elements.
+ */
 function updatePledgeMath() {
   const checkboxes = document.querySelectorAll('#pledge-list input[type="checkbox"]');
   let totalSavings = 0;
@@ -282,44 +323,53 @@ function updatePledgeMath() {
   const original = currentCalculation.total;
   const newTarget = Math.max(0, original - totalSavings);
 
-  document.getElementById('summary-current').textContent = original.toFixed(2);
-  document.getElementById('summary-savings').textContent = totalSavings.toFixed(2);
-  document.getElementById('summary-new').textContent = newTarget.toFixed(2);
+  const elCurrent = document.getElementById('summary-current');
+  const elSavings = document.getElementById('summary-savings');
+  const elNew = document.getElementById('summary-new');
+
+  if (elCurrent) elCurrent.textContent = original.toFixed(2);
+  if (elSavings) elSavings.textContent = totalSavings.toFixed(2);
+  if (elNew) elNew.textContent = newTarget.toFixed(2);
 }
 
+/**
+ * Transitions view to the dashboard and renders the user's carbon footprint report card.
+ * @param {{commute: number, energy: number, diet: number, total: number}} results - Footprint aggregation metrics.
+ */
 function showResults(results) {
-  document.getElementById('assistant-section').classList.add('hidden');
-  const resultsSec = document.getElementById('results-section');
-  resultsSec.classList.remove('hidden');
-
-  // Set values
-  document.getElementById('total-emissions').textContent = results.total.toFixed(2);
+  const assistantSec = document.getElementById('assistant-section');
+  if (assistantSec) assistantSec.classList.add('hidden');
   
-  // Set comparison bar width
+  const resultsSec = document.getElementById('results-section');
+  if (resultsSec) {
+    resultsSec.classList.remove('hidden');
+    resultsSec.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  const elTotal = document.getElementById('total-emissions');
+  if (elTotal) elTotal.textContent = results.total.toFixed(2);
+  
   const maxBenchmark = 6.0;
   const userBarPct = Math.min(100, (results.total / maxBenchmark) * 100);
   const userBar = document.getElementById('bar-user');
-  userBar.style.width = `${userBarPct}%`;
-  document.getElementById('bar-user-val').textContent = `${results.total.toFixed(1)}t`;
+  if (userBar) userBar.style.width = `${userBarPct}%`;
+  
+  const elUserVal = document.getElementById('bar-user-val');
+  if (elUserVal) elUserVal.textContent = `${results.total.toFixed(1)}t`;
 
-  // Status Text
   const statusEl = document.getElementById('result-status-text');
-  if (results.total <= 1.9) {
-    statusEl.innerHTML = `🌟 <strong>Excellent!</strong> Your carbon footprint is below the India national average target. Keep up the clean habits!`;
-  } else if (results.total <= 4.7) {
-    statusEl.innerHTML = `⚖️ <strong>Moderate.</strong> You are above the Indian standard average, but below global levels. Commuting changes can help you reach carbon neutrality.`;
-  } else {
-    statusEl.innerHTML = `⚠️ <strong>High Footprint.</strong> Your annual footprint exceeds the global average (4.7 tons). Commutes and AC usage are major targets for reductions.`;
+  if (statusEl) {
+    if (results.total <= 1.9) {
+      statusEl.innerHTML = `🌟 <strong>Excellent!</strong> Your carbon footprint is below the India national average target. Keep up the clean habits!`;
+    } else if (results.total <= 4.7) {
+      statusEl.innerHTML = `⚖️ <strong>Moderate.</strong> You are above the Indian standard average, but below global levels. Commuting changes can help you reach carbon neutrality.`;
+    } else {
+      statusEl.innerHTML = `⚠️ <strong>High Footprint.</strong> Your annual footprint exceeds the global average (4.7 tons). Commutes and AC usage are major targets for reductions.`;
+    }
   }
 
-  // Draw chart
   renderDonutChart(results.commute, results.energy, results.diet);
-
-  // Pledges
   buildMitigationPledges(currentCalculation.inputs, results.commute, results.energy, results.diet);
-  
-  // Scroll to results
-  resultsSec.scrollIntoView({ behavior: 'smooth' });
 }
 
 // --- EVENT HANDLERS & BINDINGS ---
@@ -480,13 +530,23 @@ if (typeof document !== 'undefined') {
 
 // --- CLIENT SIDE UNIT TESTS ENGINE ---
 
+/**
+ * Runs the browser-based client-side unit test suite and outputs results to the modal DOM logbox.
+ */
 function runSuiteTests() {
   const logBox = document.getElementById('test-results-output');
+  if (!logBox) return;
   logBox.innerHTML = ''; // Reset
 
   let passed = 0;
   let failed = 0;
 
+  /**
+   * Helper function to create DOM element test log items.
+   * @param {string} name - Name of test case.
+   * @param {boolean} condition - Evaluation truth value.
+   * @param {Object} details - Expected and actual result properties.
+   */
   function logTestResult(name, condition, details) {
     const item = document.createElement('div');
     item.className = 'test-log-item';
@@ -566,6 +626,7 @@ if (typeof module !== 'undefined' && module.exports) {
     calculateAcEmissions,
     calculateDietEmissions,
     calculateTotalEmissions,
+    calculatePledgeSavings,
     EMISSION_FACTORS,
     WORKING_DAYS_PER_YEAR,
     DAYS_PER_YEAR
