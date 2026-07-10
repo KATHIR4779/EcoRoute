@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy for EcoRoute Carbon Tracker. Learn how your data is kept completely private and processed locally in your browser.">
+  <title>EcoRoute - Privacy Policy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-container" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-main">
+        <div class="logo">
+          <span class="logo-icon" aria-hidden="true">🌱</span>
+          <h1>EcoRoute</h1>
+        </div>
+        <p class="tagline">Privacy Policy</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <article class="card">
+      <h2 class="slide-title" style="margin-bottom: 1.5rem;">Your Data Privacy is Guaranteed</h2>
+      <p class="slide-desc">
+        At EcoRoute, we believe your personal carbon footprint data belongs solely to you. This policy details how your input parameters and preference settings are handled.
+      </p>
+
+      <section style="margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text-primary);">1. Client-Side Processing</h3>
+        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          All commuting distances, vehicle types, cooling runtimes, and meal habit parameters are processed directly in your browser. No data is transmitted to, processed by, or stored on remote web servers.
+        </p>
+      </section>
+
+      <section style="margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text-primary);">2. Local Storage</h3>
+        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          We use browser local storage (<code>localStorage</code>) to save and persist your user interface color themes (Light / Dark mode). This configurations remains on your physical device and can be cleared at any time by clearing your browser site data.
+        </p>
+      </section>
+
+      <section style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text-primary);">3. Third-Party Scripts</h3>
+        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          EcoRoute does not contain tracking pixels, analytics suites, or third-party advertising cookies. We load only default styling resources from Google Fonts.
+        </p>
+      </section>
+
+      <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
+        <a href="index.html" class="btn btn-primary" style="text-decoration: none;">← Return to Tracker</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-content" style="justify-content: center;">
+      <p>© 2026 EcoRoute. Client-side execution sandbox.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Simple script to sync the body theme class with persisted theme settings
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+      }
+    });
+  </script>
+</body>
+</html>
