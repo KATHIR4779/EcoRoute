@@ -733,6 +733,18 @@ select:focus, input[type="number"]:focus {
   color: var(--text-muted);
 }
 
+.footer-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.footer-link:hover {
+  color: var(--accent-primary-hover);
+  text-decoration: underline;
+}
+
 /* Modal / Dialog Box styling */
 .modal {
   border: none;
